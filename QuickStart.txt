@@ -1,0 +1,30 @@
+=========================================
+  PurrPointer - Desktop Cat Cursor Guide
+=========================================
+
+1. HOW TO RUN
+   - Double-click PurrPointer.exe to start the cat and open the Customizer.
+   - Optional: Right-click InstallLauncher.ps1 -> "Run with PowerShell" to add
+     Desktop & Start Menu shortcuts (with the custom cat icon).
+   - If Windows SmartScreen shows "Windows protected your PC" (because this is
+     an unsigned indie app), click "More info" -> "Run anyway".
+
+2. CONTROLS & INTERACTIONS
+   - Move slowly / quickly : Cat walks, sprints, or dashes with a brake skid-stop!
+   - Left / Right click    : Alternating left & right paw swats.
+   - Hold Left click       : Cat holds on with both front paws until you let go.
+   - Middle click          : Joyful airborne pounce hop!
+   - Scroll wheel          : Curls into a spinning fuzzball.
+   - Gentle mouse wiggle   : Cat sits still, closes eyes, purrs, and floats hearts.
+   - Hard mouse shake      : Cat gets dizzy with spinning stars & flops over!
+   - Volume keys / slider  : Plays soft, medium, or loud meow by Windows volume
+                             (shows 3 floating dots when muted).
+   - Idle (~8 seconds)     : Curls up for a cozy nap with floating zZz.
+
+3. SHORTCUTS & SAFETY
+   - Ctrl + Alt + P        : Pause / Resume anytime (restores normal Windows cursor).
+   - Ctrl + Alt + M        : Manual Meow.
+   - Double-click tray cat : Re-open Customizer & Playground anytime.
+   - Emergency cursor fix  : Run RestoreCursor.ps1 or "PurrPointer.exe --restore-cursor".
+   - Gaming tip            : Click "Quit App" (or tray -> Exit) before launching
+                             competitive games with strict anti-cheat.
