@@ -253,7 +253,7 @@ namespace PurrPointer
 
         private void RebuildSurfaceIfNeeded()
         {
-            int desired = Math.Max(248, (int)Math.Ceiling(248f * _settings.SizeScale));
+            int desired = Math.Max(268, (int)Math.Ceiling(268f * _settings.SizeScale));
             if (desired % 2 != 0) desired++;
             if (_surface != null && _surfaceSize == desired) return;
 
@@ -376,6 +376,9 @@ namespace PurrPointer
 
             _cat.Update(dt, pt.X, pt.Y, leftHeld, _lastSystemBusy, _settings);
             PlayPendingSound();
+
+            // Seamlessly switch hardware cursor dot into glowing Red Laser Dot during DragHold (and back on release!)
+            ApplyCursorState();
 
             RebuildSurfaceIfNeeded();
             RenderFrameToLayeredWindow();
@@ -650,7 +653,8 @@ namespace PurrPointer
 
         private void ApplyCursorState()
         {
-            _cursorManager.Apply(_settings.PointerMode, _settings.EyeColor, _isPaused);
+            bool laserActive = (!_isPaused && _cat.Action == CatAction.DragHold);
+            _cursorManager.Apply(_settings.PointerMode, _settings.EyeColor, _isPaused, laserActive);
         }
 
         private void RefreshTrayIcon()

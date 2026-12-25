@@ -9,7 +9,7 @@ A lightweight, native Windows desktop cat cursor companion built from scratch in
 - **13+ Expressive Cat Behaviors**:
   - **Walk, Sprint & Zoomie Dash**: Naturally trails behind your movement direction and breaks into an aerodynamic zoomie dash with airplane ears, speed streaks, light air puffs, and a brake skid-stop when you flick your mouse fast.
   - **Left & Right Click Swats**: Crisp alternating left/right paw swats right onto your click point.
-  - **Click & Drag Hold**: Plants both front paws onto your cursor and holds on continuously until you release left-click.
+  - **Click & Hold Laser Catch**: Holding left-click turns your cursor dot into a glowing red laser dot while the cat raises both front paws to tap, pin, and pounce-chase it until you release.
   - **Middle Click Pounce**: Joyful airborne star-pounce hop.
   - **Mouse Wheel Scroll**: Curls into a happy spinning fuzzball synced to your scroll wheel.
   - **Busy / Loading Cursor**: Chases its own tail inside a spinning orbit ring whenever Windows shows the busy cursor.

@@ -86,6 +86,10 @@ namespace PurrPointer
         public float BreathPhase;
         public float GroomPhase;
         public float PurrWigglePhase;
+        public float LaserCatchPhase;
+        public float LaserChaseSpeed;
+        public float LaserTapTimer;
+        private bool _wasChasingLaser;
         public float PounceProgress;
         public float ScrollSpinAngle;
         public float ScrollSpinTimer;
@@ -719,11 +723,14 @@ namespace PurrPointer
             }
             else if (LeftButtonDown)
             {
-                // Hold onto the cursor continuously until left mouse button is released (even when holding still!)
+                // Both-hands Laser Catch mode: stays active continuously until left mouse button is released!
                 if (Action != CatAction.DragHold)
                 {
                     Action = CatAction.DragHold;
                     ActionTimer = 0f;
+                    LaserCatchPhase = 0f;
+                    LaserTapTimer = 0f;
+                    _wasChasingLaser = false;
                 }
                 if (!_dragSoundPlayed && cursorMoved > 3.5f)
                 {
@@ -731,17 +738,18 @@ namespace PurrPointer
                     PendingSound = CatSoundKind.DragSlide;
                 }
 
-                // Snug drag-grip offset so both extended front paws visibly hold right onto the cursor dot!
-                float dragGap = 25f * scale;
-                float dragTargetX = CursorX + restSideSign * dragGap;
-                float dragTargetY = CursorY + 4f * scale;
+                // Clean predator-pounce clearance (~42px) so the red laser cursor stays clearly in front
+                // of the cat's face & eyes right where both front paws pounce down to tap & hold it!
+                float laserGap = 42f * scale;
+                float dragTargetX = CursorX + restSideSign * laserGap;
+                float dragTargetY = CursorY + 2f * scale;
                 float dragDx = dragTargetX - CatX;
                 float dragDy = dragTargetY - CatY;
                 float dragDist = (float)Math.Sqrt(dragDx * dragDx + dragDy * dragDy);
 
                 if (dragDist > 2.5f * scale)
                 {
-                    MoveToward(dragTargetX, dragTargetY, dt, 1180f * speedMul * scale, 24f);
+                    MoveToward(dragTargetX, dragTargetY, dt, 1450f * speedMul * scale, 24f);
                 }
                 else
                 {
@@ -752,10 +760,28 @@ namespace PurrPointer
                 }
 
                 float dragSpd = Speed();
+                LaserChaseSpeed += (dragSpd - LaserChaseSpeed) * Math.Min(1f, dt * 14f);
+
+                bool chasingNow = (LaserChaseSpeed > 42f);
+                if (chasingNow)
+                {
+                    _wasChasingLaser = true;
+                }
+                else if (_wasChasingLaser)
+                {
+                    // Just caught up to the stopped laser -> fresh double-paw pounce tap!
+                    _wasChasingLaser = false;
+                    LaserTapTimer = 0f;
+                }
+
+                LaserTapTimer += dt;
+                LaserCatchPhase += dt * (chasingNow ? 11.5f : 5.2f);
                 if (dragSpd > 14f)
                 {
-                    WalkPhase += dragSpd * dt * (0.048f / Math.Max(0.6f, scale));
+                    WalkPhase += dragSpd * dt * (0.052f / Math.Max(0.6f, scale));
                 }
+
+                Excitement = 1.0f;
                 TargetFacing = -restSideSign;
             }
             else if (isSystemBusy)

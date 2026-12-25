@@ -65,7 +65,11 @@ namespace PurrPointer
                 {
                     DrawLoadChasePose(g, state, settings, rimColor);
                 }
-                else if (state.Action == CatAction.Walk || state.Action == CatAction.Run || state.Action == CatAction.DragHold)
+                else if (state.Action == CatAction.DragHold)
+                {
+                    DrawLaserCatchPose(g, state, settings, rimColor);
+                }
+                else if (state.Action == CatAction.Walk || state.Action == CatAction.Run)
                 {
                     DrawWalkRunDragPose(g, state, settings, rimColor);
                 }
@@ -629,6 +633,201 @@ namespace PurrPointer
             headPath.Dispose();
             earL.Dispose();
             earR.Dispose();
+            g.Restore(st);
+        }
+
+        // =========================================================================
+        // 2D. HOLD LEFT-CLICK: BOTH-HANDS LASER POINTER TAP & HOLD POSE!
+        //     No duplicate laser dot drawn here (the hardware Windows cursor itself
+        //     turns into the glowing red laser dot!). Cat uses BOTH front paws together
+        //     to raise, pounce-tap down, and pin/hold the laser — or bound after it!
+        // =========================================================================
+        private static void DrawLaserCatchPose(Graphics g, CatState state, AppSettings settings, Color rimColor)
+        {
+            float flip = state.Facing >= 0f ? 1f : -1f;
+            float phase = state.LaserCatchPhase;
+            float tapT = state.LaserTapTimer;
+            bool isChasing = (state.LaserChaseSpeed > 42f);
+
+            // Compute actual cursor/laser direction in cat-local flipped coordinates
+            float scale = Math.Max(0.5f, settings.SizeScale);
+            float rawLaserX = ((state.CursorX - state.CatX) / scale) * flip;
+            float rawLaserY = (state.CursorY - state.CatY) / scale;
+            float laserDist = (float)Math.Sqrt(rawLaserX * rawLaserX + rawLaserY * rawLaserY);
+            if (laserDist < 22f)
+            {
+                rawLaserX = 42f;
+                rawLaserY = -2f;
+            }
+            else if (laserDist > 64f)
+            {
+                rawLaserX *= 64f / laserDist;
+                rawLaserY *= 64f / laserDist;
+            }
+
+            // Target spot just in front of the cat where both paws tap & hold the laser
+            float holdX = Math.Max(29f, Math.Min(rawLaserX - 4.0f, 38.0f));
+            float holdY = Math.Max(2f, Math.Min(rawLaserY + 6.5f, 15.5f));
+
+            // Double-paw raise -> slap down -> pin & hold (plus occasional cute re-pat every ~1.3s!)
+            float raiseLift = 0f;
+            float pressSquash = 0f;
+            float bodyTilt = 6f;
+
+            if (!isChasing)
+            {
+                if (tapT < 0.09f)
+                {
+                    // Quick eager raise: both paws lift up together ready to pounce!
+                    float u = tapT / 0.09f;
+                    raiseLift = (float)Math.Sin(u * Math.PI * 0.5f) * 14.5f;
+                    bodyTilt = -4f * u;
+                }
+                else if (tapT < 0.22f)
+                {
+                    // Snappy slap down together onto the laser dot!
+                    float u = (tapT - 0.09f) / 0.13f;
+                    raiseLift = (1f - u * u) * 14.5f;
+                    pressSquash = (u > 0.7f) ? (u - 0.7f) / 0.3f * 2.2f : 0f;
+                    bodyTilt = -4f + 12f * u;
+                }
+                else
+                {
+                    // Pin & hold both paws down together, with a cute gentle double-paw re-pat every ~1.3s!
+                    float cycle = (tapT - 0.22f) % 1.30f;
+                    if (cycle > 1.02f)
+                    {
+                        float u = (cycle - 1.02f) / 0.28f;
+                        raiseLift = (float)Math.Sin(u * Math.PI) * 5.8f;
+                    }
+                    pressSquash = 0.8f + 0.5f * (float)Math.Sin(phase * 1.4f);
+                    bodyTilt = 7.5f;
+                }
+            }
+
+            float crouchBob = isChasing
+                ? -(float)Math.Abs(Math.Sin(state.WalkPhase)) * 3.8f
+                : (-raiseLift * 0.22f + pressSquash * 0.55f);
+
+            PointF frontFar;
+            PointF frontNear;
+            PointF backFar;
+            PointF backNear;
+
+            if (isChasing)
+            {
+                // Double-paw bounding chase: BOTH front paws lunge forward together toward the moving laser!
+                float bound = (float)Math.Sin(state.WalkPhase);
+                float lunge = 0.55f + 0.45f * Math.Max(0f, bound);
+                float pawArcY = -Math.Max(0f, bound) * 6.5f;
+
+                frontFar = new PointF(21f + (holdX - 21f) * lunge + 2.0f, 12.5f + (holdY - 12.5f) * lunge + pawArcY - 2.2f);
+                frontNear = new PointF(18f + (holdX - 18f) * lunge - 1.0f, 14.5f + (holdY - 14.5f) * lunge + pawArcY + 1.0f);
+
+                // Hind legs kick back together in joyful bunny-hop bounds!
+                float kick = -bound * 8.5f;
+                float hindLift = Math.Max(0f, -bound) * 5.0f;
+                backFar = new PointF(-15f + kick, 15.5f - hindLift);
+                backNear = new PointF(-11f + kick * 0.9f, 16.5f - hindLift);
+                bodyTilt = -bound * 8.5f;
+            }
+            else
+            {
+                // BOTH front paws side-by-side tapping & holding the laser together!
+                float tapRetract = raiseLift * 0.35f;
+                frontFar = new PointF(holdX + 1.5f - tapRetract, holdY - 2.6f - raiseLift + pressSquash * 0.4f);
+                frontNear = new PointF(holdX - 2.5f - tapRetract, holdY + 0.8f - raiseLift + pressSquash * 0.4f);
+
+                backFar = new PointF(-15.5f, 16.0f);
+                backNear = new PointF(-11.5f, 17.0f);
+            }
+
+            GraphicsState st = g.Save();
+            g.ScaleTransform(flip, 1f);
+
+            using (SolidBrush sh = new SolidBrush(Color.FromArgb(42, 0, 0, 0)))
+            {
+                g.FillEllipse(sh, -24f, 16.0f, 48f, 8.0f);
+            }
+
+            g.TranslateTransform(0f, crouchBob);
+
+            // Excited low hunter tail flicking back & forth!
+            float tailFlick = (float)Math.Sin(phase * 1.8f) * 6.0f;
+            PointF[] tailPts = new PointF[]
+            {
+                new PointF(-18f, 3f),
+                new PointF(-29f, 5f + tailFlick * 0.35f),
+                new PointF(-37f, -1f + tailFlick * 0.7f),
+                new PointF(-33f + tailFlick * 0.4f, -11f + tailFlick * 0.4f)
+            };
+
+            // Low crouched predator torso shifted back so face stays cleanly clear of the red laser cursor
+            GraphicsPath bodyPath = new GraphicsPath();
+            Matrix bm = new Matrix();
+            bm.RotateAt(bodyTilt, new PointF(-2f, 4f));
+            bodyPath.AddEllipse(-20f, -3.5f, 34.5f, 17.5f);
+            bodyPath.Transform(bm);
+            bm.Dispose();
+
+            float headX = 10.8f + (isChasing ? 1.5f : (pressSquash * 0.7f));
+            float headY = -5.0f + (isChasing ? -0.5f : (1.2f - raiseLift * 0.14f + pressSquash * 0.5f));
+            float headTilt = 9f - raiseLift * 0.55f;
+
+            GraphicsPath headPath = CreateHeadPath(headX, headY, headTilt);
+            GraphicsPath leftEarPath = CreateEarPath(headX, headY, headTilt, -1f, 0.25f, 0.08f, true);
+            GraphicsPath rightEarPath = CreateEarPath(headX, headY, headTilt, 1f, 0.25f, 0.08f, true);
+
+            if (settings.StickerOutline)
+            {
+                using (Pen rimPen = new Pen(rimColor, 5.2f))
+                {
+                    rimPen.LineJoin = LineJoin.Round;
+                    DrawTailStroke(g, tailPts, 10.4f, rimColor);
+                    DrawLegStroke(g, new PointF(-14f, 6f), backFar, 10.2f, rimColor);
+                    DrawLegStroke(g, new PointF(11f, 4.5f), frontFar, 10.2f, rimColor);
+                    g.DrawPath(rimPen, bodyPath);
+                    DrawLegStroke(g, new PointF(-10f, 7f), backNear, 10.4f, rimColor);
+                    DrawLegStroke(g, new PointF(9f, 6.5f), frontNear, 10.4f, rimColor);
+                    g.DrawPath(rimPen, leftEarPath);
+                    g.DrawPath(rimPen, rightEarPath);
+                    g.DrawPath(rimPen, headPath);
+                }
+            }
+
+            DrawWalkingLeg(g, new PointF(-14f, 6f), backFar, settings, true);
+            DrawWalkingLeg(g, new PointF(11f, 4.5f), frontFar, settings, true);
+
+            Color tailColor = (settings.Pattern == CoatPattern.Siamese) ? settings.SecondaryColor : settings.FurColor;
+            DrawTail(g, tailPts, 6.0f, tailColor, settings);
+
+            using (SolidBrush furBrush = new SolidBrush(settings.FurColor))
+            {
+                g.FillPath(furBrush, bodyPath);
+            }
+            DrawBodyMarkings(g, bodyPath, settings, true);
+            DrawSoftBodyShading(g, bodyPath, settings.FurColor);
+
+            DrawWalkingLeg(g, new PointF(-10f, 7f), backNear, settings, false);
+            DrawWalkingLeg(g, new PointF(9f, 6.5f), frontNear, settings, false);
+
+            if (settings.ShowCollar)
+            {
+                DrawCollar(g, headX - 5.5f, headY + 11.5f, 10.0f, settings.CollarColor);
+            }
+
+            DrawEars(g, leftEarPath, rightEarPath, headX, headY, headTilt, state, settings, true);
+            using (SolidBrush furBrush = new SolidBrush(settings.FurColor))
+            {
+                g.FillPath(furBrush, headPath);
+            }
+            DrawHeadMarkings(g, headPath, headX, headY, headTilt, settings);
+            DrawFace(g, headX, headY, headTilt, state, settings, flip, false, false);
+
+            bodyPath.Dispose();
+            headPath.Dispose();
+            leftEarPath.Dispose();
+            rightEarPath.Dispose();
             g.Restore(st);
         }
 

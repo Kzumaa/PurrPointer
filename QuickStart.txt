@@ -12,7 +12,8 @@
 2. CONTROLS & INTERACTIONS
    - Move slowly / quickly : Cat walks, sprints, or dashes with a brake skid-stop!
    - Left / Right click    : Alternating left & right paw swats.
-   - Hold Left click       : Cat holds on with both front paws until you let go.
+   - Hold Left click       : Cursor turns into a red laser dot; cat taps & holds
+                             it with both paws (and chases it when you drag!).
    - Middle click          : Joyful airborne pounce hop!
    - Scroll wheel          : Curls into a spinning fuzzball.
    - Gentle mouse wiggle   : Cat sits still, closes eyes, purrs, and floats hearts.

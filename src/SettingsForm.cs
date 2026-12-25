@@ -673,11 +673,21 @@ namespace PurrPointer
 
             if (_previewMouseInside)
             {
-                using (SolidBrush ring = new SolidBrush(Color.FromArgb(180, 255, 255, 255)))
-                using (SolidBrush core = new SolidBrush(_settings.EyeColor))
+                if (_previewCat.Action == CatAction.DragHold)
                 {
-                    g.FillEllipse(ring, _previewMouse.X - 6f, _previewMouse.Y - 6f, 12f, 12f);
-                    g.FillEllipse(core, _previewMouse.X - 3.5f, _previewMouse.Y - 3.5f, 7f, 7f);
+                    using (Bitmap laserBmp = CursorManager.RenderLaserDotBitmap(26))
+                    {
+                        g.DrawImage(laserBmp, _previewMouse.X - 13f, _previewMouse.Y - 13f, 26f, 26f);
+                    }
+                }
+                else
+                {
+                    using (SolidBrush ring = new SolidBrush(Color.FromArgb(180, 255, 255, 255)))
+                    using (SolidBrush core = new SolidBrush(_settings.EyeColor))
+                    {
+                        g.FillEllipse(ring, _previewMouse.X - 6f, _previewMouse.Y - 6f, 12f, 12f);
+                        g.FillEllipse(core, _previewMouse.X - 3.5f, _previewMouse.Y - 3.5f, 7f, 7f);
+                    }
                 }
             }
 
